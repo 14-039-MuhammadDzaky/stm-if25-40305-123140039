@@ -83,8 +83,7 @@ Metode A Klasik terbukti lebih unggul dan akurat dibandingkan Metode B Pose deng
 Keunggulan ini diperkuat oleh alur preprocessing terbaik yakni menghapus drift pergeseran badan, penghalusan/penggabungan sinyal untuk meredam noise dan mencegah puncak palsu, serta filter band-pass pada jendela geser 15–30 detik yang menyaring gangguan di luar frekuensi napas dan menghasilkan puncak gelombang yang lebih bersih, meskipun akurasinya tetap perlu divalidasi lebih lanjut terhadap variasi pencahayaan, kamera, dan gerakan tubuh saat pengujian langsung maupun crosscheck
 
 
-## 5. Pembagian Peran & Penggunaan AI
+## 5. Penggunaan AI
 
-- **Rancangan Arsitektur Pipeline (Mandiri):** Penentuan ROI bahu (kiri & kanan), konversi pergeseran vertikal ke sinyal $y(t)$ dengan normalisasi lebar bahu, urutan preprocessing (*resampling 20 Hz → detrending → band-pass 0.1–0.7 Hz → moving average*), serta pemilihan metode estimasi FFT & Peak IBI.
-- **Implementasi Kode (Dibantu AI):** Penulisan antarmuka web (`HTML/CSS/JS`), integrasi `getUserMedia` dan MediaPipe `PoseLandmarker`, implementasi Lucas-Kanade Optical Flow & filter DSP pada Canvas/TypedArray, serta pembuatan unit test.
+- **Implementasi Kode (Dibantu AI):** Penulisan antarmuka web (`HTML/CSS/JS`), integrasi `getUserMedia` dan MediaPipe `PoseLandmarker`, serta pembuatan unit test.
 
