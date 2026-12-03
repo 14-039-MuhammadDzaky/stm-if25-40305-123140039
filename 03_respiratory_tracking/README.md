@@ -85,5 +85,5 @@ Keunggulan ini diperkuat oleh alur preprocessing terbaik yakni menghapus drift p
 
 ## 5. Penggunaan AI
 
-- **Implementasi Kode (Dibantu AI):** Penulisan antarmuka web (`HTML/CSS/JS`), integrasi `getUserMedia` dan MediaPipe `PoseLandmarker`, serta pembuatan unit test.
+- **Implementasi Kode (Dibantu AI):** Penulisan antarmuka web (`HTML/CSS/JS`), integrasi `getUserMedia` dan MediaPipe `PoseLandmarker`, implementasi Lucas-Kanade Optical Flow & filter DSP pada Canvas/TypedArray, serta pembuatan unit test.
 
