@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Respiratory Tracking — Gerak Bahu (STM IF25-40305)</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge-course">IF25-40305 · Tugas 3</span>
+        <h1>Respiratory Tracking dari Gerak Bahu</h1>
+      </div>
+      <div class="privacy-pill" title="Semua pemrosesan frame berjalan 100% lokal di browser Anda. Tidak ada video yang disimpan atau diunggah ke server.">
+        <span class="dot-green"></span>
+        100% Lokal di Browser (Privasi Terjaga)
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left Column: Live Webcam & Controls -->
+      <section class="card video-card">
+        <div class="card-header">
+          <div class="method-switch" role="group" aria-label="Pilih Metode Tracking">
+            <button id="btnMethodA" class="method-btn active" data-method="classical">
+              Metode A · Klasik (Optical Flow)
+            </button>
+            <button id="btnMethodB" class="method-btn" data-method="pose">
+              Metode B · Pose (MediaPipe)
+            </button>
+          </div>
+          <div class="cam-actions">
+            <button id="btnToggleCam" class="btn-primary">Mulai Kamera</button>
+            <button id="btnResetSession" class="btn-secondary" title="Reset buffer sinyal">Reset</button>
+          </div>
+        </div>
+
+        <div class="video-stage" id="videoStage">
+          <video id="webcamVideo" playsinline muted autoplay></video>
+          <canvas id="overlayCanvas"></canvas>
+          <div id="guideOverlay" class="guide-overlay">
+            <div class="guide-box">
+              <p class="guide-title">Panduan Posisi</p>
+              <ul>
+                <li>Duduk tegak <strong>50–80 cm</strong> dari kamera.</li>
+                <li>Pastikan <strong>kedua bahu terlihat jelas</strong> dengan pencahayaan cukup.</li>
+                <li>Kurangi gerakan badan/kepala agar sinyal napas bersih.</li>
+              </ul>
+              <p class="guide-hint" id="methodHint">
+                Klik &amp; geser kotak ROI hijau/biru pada bahu jika posisi belum pas.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="video-footer">
+          <div class="roi-controls" id="roiControls">
+            <button id="btnResetROI" class="btn-small">Reset Posisi ROI</button>
+            <label class="toggle-chip">
+              <input type="checkbox" id="chkCLAHE" checked />
+              <span>CLAHE Kontras</span>
+            </label>
+            <span class="hint-inline">Tips: seret kotak ROI ke tepi bahu kiri &amp; kanan</span>
+          </div>
+          <div class="pose-controls hidden" id="poseControls">
+            <label class="toggle-chip">
+              <input type="checkbox" id="chkNormWidth" checked />
+              <span>Normalisasi Lebar Bahu</span>
+            </label>
+            <span class="hint-inline" id="poseStatusText">Model Pose siap dimuat saat dipilih</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: BPM Readout, Signal Chart, FFT & Preprocessing -->
+      <section class="telemetry-col">
+        <!-- Readout Card -->
+        <div class="card readout-card">
+          <div class="bpm-main">
+            <div class="bpm-label">Laju Napas Estimasi</div>
+            <div class="bpm-value-row">
+              <span id="bpmValue" class="bpm-number">--</span>
+              <span class="bpm-unit">napas/menit</span>
+            </div>
+            <div id="statusBadge" class="status-badge status-idle">Kamera belum aktif</div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-item">
+              <span class="metric-label">FFT Peak</span>
+              <span id="metricFFT" class="metric-val">--</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Peak-to-Peak</span>
+              <span id="metricPeaks" class="metric-val">--</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Kualitas Sinyal</span>
+              <span id="metricConf" class="metric-val">--</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">FPS / Titik</span>
+              <span id="metricFps" class="metric-val">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Waveform Chart -->
+        <div class="card chart-card">
+          <div class="chart-header">
+            <h2>Sinyal Napas Real-Time (30 Detik Terakhir)</h2>
+            <div class="chart-legend">
+              <label class="legend-item">
+                <input type="checkbox" id="chkShowRaw" checked />
+                <span class="swatch raw"></span> Mentah (Raw)
+              </label>
+              <span class="legend-item"><span class="swatch clean"></span> Terfilter</span>
+              <span class="legend-item"><span class="swatch peak"></span> Puncak Napas</span>
+            </div>
+          </div>
+          <canvas id="signalChart" width="640" height="210"></canvas>
+        </div>
+
+        <!-- FFT Spectrum + Preprocessing Controls -->
+        <div class="bottom-split">
+          <div class="card fft-card">
+            <div class="chart-header">
+              <h2>Spektrum FFT (0.1–0.7 Hz)</h2>
+              <span class="sub-note">6–42 BPM</span>
+            </div>
+            <canvas id="fftChart" width="360" height="150"></canvas>
+          </div>
+
+          <div class="card controls-card">
+            <h2>Pipeline Preprocessing &amp; Uji</h2>
+            <div class="prep-list">
+              <label class="toggle-row">
+                <input type="checkbox" id="chkDetrend" checked />
+                <span>Detrending (Buang Drift Badan)</span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="chkBandpass" checked />
+                <span>Band-Pass Filter (0.1 – 0.7 Hz)</span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="chkSmooth" checked />
+                <span>Moving Average Smoothing</span>
+              </label>
+            </div>
+            <div class="estimator-row">
+              <label for="selEstimator">Estimator:</label>
+              <select id="selEstimator">
+                <option value="fft" selected>Spektrum FFT (Puncak)</option>
+                <option value="peaks">Deteksi Puncak (IBI)</option>
+                <option value="hybrid">Hybrid (60% FFT + 40% Peak)</option>
+              </select>
+            </div>
+            <div class="export-row">
+              <button id="btnTimer60" class="btn-small">Timer Uji 60s</button>
+              <button id="btnExportCSV" class="btn-small">Export CSV</button>
+              <button id="btnSavePNG" class="btn-small">Simpan Grafik</button>
+            </div>
+            <div id="timerStatus" class="timer-status hidden"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
+
