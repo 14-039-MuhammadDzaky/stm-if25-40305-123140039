@@ -2,7 +2,7 @@
 
 Aplikasi web *webcam live* untuk melacak gerak naik-turun bahu saat bernapas, mengonversinya menjadi sinyal respirasi $y(t)$, melakukan *preprocessing* sinyal, dan mengestimasi laju napas (*breaths per minute* / BPM) secara *real-time*.
 
-- **URL Aplikasi (Live):** ``
+- **URL Aplikasi (Live):** https://14-039-muhammaddzaky.github.io/stm-if25-40305-123140039/
 - **Video Demo (1–3 menit):** [Google Drive — Demo Respiratory Tracking](https://drive.google.com/file/d/1LSO1fc7VDOuleJT3y7vMluWOp7c7pByx/view?usp=sharing)
 - **Privasi:** Seluruh pemrosesan frame kamera berjalan **100% lokal di browser** (client-side). Tidak ada video atau gambar yang disimpan maupun diunggah ke server.
 
